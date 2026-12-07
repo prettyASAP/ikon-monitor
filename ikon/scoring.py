@@ -19,6 +19,7 @@ from ikon.keywords import (
     FALSE_POSITIVE_PATTERNS,
     FULL_NAME_REQUIRED,
     KEYWORD_TIER,
+    LITERAL_REQUIRED,
     CONTEXT_WORDS,
     SOURCES_MEDIA,
     SOURCES_TABLOID,
@@ -32,6 +33,13 @@ from ikon.models import Category, SourceType
 # ---------------------------------------------------------------------------
 # False positive detekció
 # ---------------------------------------------------------------------------
+
+def _nev_minta(keyword: str) -> str:
+    """A teljes névalak mintája ragozva is: „Ördög Nórát”, „Peller Annával” (a-á, e-é tővégi váltás)."""
+    kw = keyword.lower()
+    utolso = {"a": "[aá]", "e": "[eé]"}.get(kw[-1], re.escape(kw[-1]))
+    return re.escape(kw[:-1]) + utolso
+
 
 def is_false_positive(keyword: str, title: str, excerpt: str, body: str = "") -> bool:
     """Meghatározza, hogy egy kulcsszó-egyezés valódi találat-e.
@@ -55,6 +63,11 @@ def is_false_positive(keyword: str, title: str, excerpt: str, body: str = "") ->
         extended_original = text_original + (" " + body if body else "")
         return not bool(re.search(r"\bIKO\b", extended_original))
 
+    # Pontos írásmód kötelező (Film+, Prime, Aktív…): az Argus kis-nagybetű-függetlenül és a „+” nélkül keres.
+    literal = LITERAL_REQUIRED.get(keyword)
+    if literal and not re.search(literal, text_original + (" " + body if body else "")):
+        return True
+
     # TV T3/T2 magas-FP kulcsszavak: show-kontextus hiánya → FP (whitelist logika).
     if keyword in TV_REQUIRED_CONTEXT:
         required = TV_REQUIRED_CONTEXT[keyword]
@@ -62,12 +75,12 @@ def is_false_positive(keyword: str, title: str, excerpt: str, body: str = "") ->
             return True
         # Személy-nevek: kontextus megvan, de a teljes névnek is meg kell jelennie
         if keyword in FULL_NAME_REQUIRED:
-            return not bool(re.search(re.escape(keyword), extended_lower, re.IGNORECASE))
+            return not bool(re.search(_nev_minta(keyword), extended_lower))
         return False
 
     # Személy-nevek TV_REQUIRED_CONTEXT nélkül: teljes névalak kötelező
     if keyword in FULL_NAME_REQUIRED:
-        if not re.search(re.escape(keyword), extended_lower, re.IGNORECASE):
+        if not re.search(_nev_minta(keyword), extended_lower):
             return True  # Frázis hiánya → FP
         # Frázis megvan → FALSE_POSITIVE_PATTERNS is ellenőrzendő
 

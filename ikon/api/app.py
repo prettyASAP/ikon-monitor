@@ -68,17 +68,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     except Exception:
         logger.warning("Embedding modell betöltése sikertelen – rescue step ki lesz hagyva", exc_info=True)
 
-    logger.info("IKO Monitor API elindult (db: %s)", cfg.storage.db_path)
+    logger.info("IKON Monitor API elindult (db: %s)", cfg.storage.db_path)
     yield
     _executor.shutdown(wait=False)
     _executor = None
-    logger.info("IKO Monitor API leállt")
+    logger.info("IKON Monitor API leállt")
 
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="IKO Monitor API",
-        description="Média monitoring pipeline REST backend – IKO Műsorgyártó",
+        title="IKON Monitor API",
+        description="Média monitoring pipeline REST backend – TV2 Csoport",
         version="1.0.0",
         docs_url="/docs",
         redoc_url="/redoc",

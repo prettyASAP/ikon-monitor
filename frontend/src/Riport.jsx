@@ -279,7 +279,7 @@ export default function Riport({ onOpenSettings }) {
       const url = URL.createObjectURL(await r.blob())
       const a = document.createElement('a')
       a.href = url
-      a.download = `Vivantis-Sajtoelemzes-${utc(run.started_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' })}.pdf`
+      a.download = `TV2-Sajtoelemzes-${utc(run.started_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' })}.pdf`
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch {

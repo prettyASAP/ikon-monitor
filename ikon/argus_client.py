@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from ikon.keywords import ALL_KEYWORDS, KEYWORD_TIER
+from ikon.keywords import ALL_KEYWORDS, ARGUS_EXACT, ARGUS_HEADLINE_ONLY, KEYWORD_TIER
 from ikon.models import RawArticle
 
 logger = logging.getLogger(__name__)
@@ -79,10 +79,11 @@ def scrape_all(
         for keyword in active_keywords:
             tier = KEYWORD_TIER.get(keyword, "tier3_generikus")
             # match=phrase nélkül az Argus a szavakat külön, VAGY-gyal keresi.
-            params = {"q": keyword, "match": "phrase", "from": from_ts, "max": 500}
+            params = {"q": keyword, "match": "exact" if keyword in ARGUS_EXACT else "phrase",
+                      "from": from_ts, "max": 500}
             # Az általános tier3 szavak (műsor, otthon…) a cikktestben szinte mindenhol
             # előfordulnak, ezért csak a címben keressük őket, ahogy a hirkereso.hu tette.
-            if tier == "tier3_generikus":
+            if tier == "tier3_generikus" or keyword in ARGUS_HEADLINE_ONLY:
                 params["scope"] = "headline"
             try:
                 resp = client.get(ARGUS_URL, params=params, headers=headers)

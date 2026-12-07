@@ -140,6 +140,12 @@ TV_RADIO_KEYWORDS: dict[str, list[str]] = {
 # TV műsorhírek elsősorban bulvárlapokban jelennek meg (DS2: ne büntesse a scoring).
 # ---------------------------------------------------------------------------
 
+# Tévés kontextus a TV2 profil szavaihoz. Szóhatárral: az „adás” a „kiadás”-ban, a „néző” a
+# „nézőpont”-ban is benne van, szóhatár nélkül a minta szinte minden cikkre illeszkedne.
+_TV_CTX = r"\b(tv2|televízi|csatorn(?!áz)|műsor|képernyő|stúdió|sorozat|premier|nézettség)"
+# Csatorna- és műsornevekhez a film, adás és vetítés is kontextus
+_CSAT_CTX = r"\b(tv2|televízi|csatorn(?!áz)|műsor|képernyő|stúdió|sorozat|premier|nézettség|film|adás(?!vétel)|vetít)"
+
 TV_REQUIRED_CONTEXT: dict[str, str] = {
     # T3 kulcsszavak – show-kontextus hiánya → FP
     "Farm":     r"(műsor|adás|epizód|évad|versenyző|kiesett|szavazás|reality|RTL|TV2|döntő|farm\s+vip|farmos)",
@@ -167,38 +173,29 @@ TV_REQUIRED_CONTEXT: dict[str, str] = {
     # T2: köznyelvi fordulat is ("mindig ugyanúgy csinálja") – whitelist kötelező
     "Mindig ugyanúgy": r"(htén|hogyan\s+tudnék|film|mozi|kirády|musical|premier|\bbemutató\b|zenés)",
     # ---------------------------------------------------------------------------
-    # NAPI profil – Life TV / Ozone TV / Media Vivantis
+    # NAPI profil – TV2 Csoport: kétértelmű szavak és gyakori nevek (tévés kontextus nélkül FP)
     # ---------------------------------------------------------------------------
-    # T2: TV-személyek – Life TV/Ozone TV kontextus nélkül nem releváns
-    # médiatanács|partizán|nmhh: médiahatósági/politikai kontextus (pl. Partizán-vizsgálat)
-    "Hajdú Péter":   r"(life\s*tv|lifetv|ozone|media\s+vivantis|műsorvezető|televízió|csatorn|műsor|médiatanács|partizán|nmhh|médiahatóság)",
-    "Gáspár Győző":  r"(life\s*tv|lifetv|vacsora|celebkonyha|műsor|adás|televízió)",
-    # T2: klasszikus sorozatcímek – csak ha Life TV-kontextusban kerülnek elő
-    "Columbo":       r"(life\s*tv|lifetv|klasszikus\s+sorozat|televíziós\s+legenda|sorozat.*sugároz|visszatér|adás)",
-    # T3: ~95% FP; csak Life TV/Ozone TV kontextusban nem FP
-    "Kiss Péter":    r"(life\s*tv|lifetv|ozone|műsorvezető|media\s+vivantis|televízió|csatorn)",
-    # T3: magas köznyelvi FP – Reality/show-cím kontextus kötelező
-    "Beköltözve":    r"(life\s*tv|lifetv|reality|sorozat|műsor|adás)",
-    "Van életünk":   r"(life\s*tv|lifetv|sorozat|műsor|adás)",
-    "Frizbi":        r"(life\s*tv|lifetv|műsor|adás|sorozat)",
-    # T3: "Egyenlítő" = közföldr. terminus → Ozone TV show kontextus nélkül FP
-    "Egyenlítő":     r"(ozone|ozone\s*tv|ozone\s+univerz|környezetvédelm|fenntarthatóság|műsor|adás)",
-    # T3: "Magnum" = fagylalt + fegyver + TV-sorozat → csak TV-sorozat-kontextusban releváns
-    "Magnum":        r"(life\s*tv|lifetv|sorozat|magnum\s+p\.?i|klasszikus|televíziós\s+legenda)",
-    # T2: "Propeller" = Media Vivantis online platform, de "propeller" = légcsavar is
-    "Propeller":     r"(media\s+vivantis|life\s*tv|lifetv|ozone|platform|portál|online\s+tartalom|streaming|videó)",
-    # T2: Life TV brandelt műsorkategóriák – Life TV kontextus nélkül generikus szókapcsolat
-    "klasszikus sorozat": r"(life\s*tv|lifetv|ozone|media\s+vivantis)",
-    "televíziós legenda": r"(life\s*tv|lifetv|ozone|media\s+vivantis)",
-    # ---------------------------------------------------------------------------
-    # NAPI profil – TV2 műsorvezetők
-    # ---------------------------------------------------------------------------
-    "Orsovai Reni":     r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|mokka|celeb|sztár)",
-    "Liptai Claudia":   r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|mokka|celeb|sztár)",
-    "Sebestyén Balázs": r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|fomo|rádió|celeb|sztár)",
-    "Istenes Bence":    r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|mokka|farm|celeb|sztár)",
-    "Sarka Kata":       r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|celeb|sztár)",
-    "Csobot Adél":      r"(tv2|televízió|műsorvezető|műsor|adás|csatorn|marics|celeb|sztár)",
+    "Prime":        _CSAT_CTX,
+    "Aktív":        r"\b(tv2|műsor|magazin|iszak|czippán|gelencsér|műsorvezet|adás|stúdió)",
+    "Cool":         _CSAT_CTX,
+    "Mokka":        r"\b(tv2|műsor|reggeli|műsorvezet|adás|stúdió)",
+    "Spíler1":      r"\b(tv2|csatorn(?!áz)|sport|közvetít|meccs|műsor)",
+    "Spíler2":      r"\b(tv2|csatorn(?!áz)|sport|közvetít|meccs|műsor)",
+    "Mozi+":        _CSAT_CTX,
+    "Film+":        _CSAT_CTX,
+    "RTL+":         _CSAT_CTX,
+    "reklámadó":    r"\b(reklám|médi|televízi|csatorn(?!áz)|tv2|rtl)",
+    "Újratervezés": _CSAT_CTX,
+    "Kincsvadászok": _CSAT_CTX,
+    "Kert Attila":  r"\b(network4|közmédia|mtva|médi|televízi|csatorn(?!áz)|műsor|vezérigazgató)",
+    "Dudás Gergely": r"\b(rtl|médi|televízi|csatorn(?!áz)|műsor|igazgató|vezérigazgató)",
+    "Farkas Fanni":  _TV_CTX,
+    "Ambrus István": _TV_CTX,
+    "Molnár Viktor": _TV_CTX,
+    "Papp Szabi":    _TV_CTX,
+    "Reisz András":  _TV_CTX,
+    "Herceg Erika":  r"\b(tv2|műsor|megasztár|zsűri|énekes|sztárban|televízi|adás)",
+    "Dr. Mátyás":    r"\b(tv2|sztárban|sztár|gála|műsor|énekes|televízi)",
 }
 
 # DS2: bulvár büntetés kizárva TV show T3 kulcsszavaknál
@@ -259,136 +256,97 @@ HTEN_KEYWORDS: dict[str, list[str]] = {
 HTEN_T3_FILM_KEYWORDS: frozenset[str] = frozenset(HTEN_KEYWORDS.get("tier3_generikus", []))
 
 # ---------------------------------------------------------------------------
-# NAPI profil – Media Vivantis: Life TV + Ozone TV
+# NAPI profil – TV2 Csoport (2026-12-07-től; előtte Media Vivantis: Life TV + Ozone TV)
+# A négy csoport a megrendelő listájának fejezetei; a PDF-ben is fejezet lesz belőlük.
 # ---------------------------------------------------------------------------
 
-NAPI_KEYWORDS: dict[str, list[str]] = {
-    "tier1_specifikus": [
-        # Media Vivantis cégcsoport – teljes/compound nevek, egyedi
-        "Media Vivantis Műsorszolgáltató Zrt",
-        "Media Vivantis médiacsoport",
-        "Media Vivantis televízió",
-        # Life TV – saját gyártás és premier jellegű compound kifejezések
-        "Life TV saját gyártás",
-        "Life TV premier",
-        # Ozone TV – saját gyártás + branded platform
-        "Ozone TV saját gyártás",
-        "Ozone Univerzum",
-        # Egyedi műsorcímek – alacsony FP-kockázat
-        "Vacsorakirály",
-        "Rex Kanadában",
-        "Hogyan készül? Megmutatjuk!",
-        # Media Vivantis tulajdonos – korábban iko_ceg UNIQUE-konfliktus
-        "Vaszily Miklós",
+TV2_CSOPORTOK: dict[str, list[str]] = {
+    "TV2 Csoport – corporate hírek": [
+        "TV2", "TV2 Csoport", "TV2Play", "Planet TV", "reklámadó",
     ],
-    "tier2_kozepes": [
-        # Media Vivantis rövidebb névalak
-        "Media Vivantis",
-        # Life TV – csatorna és műsor-monitoring
-        "Life TV",
-        "LifeTV",
-        "Life TV műsor",
-        "Life TV nézettség",
-        # Ozone TV – csatorna és műsor-monitoring
-        "Ozone TV",
-        "OzoneTV",
-        "Ozone TV műsor",
-        "Ozone TV nézettség",
-        # Ozone-kapcsolódó tartalomtípusok
-        "Ozone magazin",
-        "környezetvédelmi műsor",
-        "fenntarthatósági műsor",
-        # Személyek – required context szükséges (magas FP)
-        "Hajdú Péter",
-        "Gáspár Győző",
-        # TV2 műsorvezetők – required context: tv2/televízió/műsorvezető/celeb kontextus kötelező
-        "Orsovai Reni",
-        "Liptai Claudia",
-        "Sebestyén Balázs",
-        "Istenes Bence",
-        "Sarka Kata",
-        "Csobot Adél",
-        # Klasszikus sorozatcímek – required context szükséges
-        "Columbo",
-        # Media Vivantis online platform – egyedi szó de "propeller" = légcsavar is
-        "Propeller",
-        # Brandelt Life TV műsorkategóriák – required context kötelező
-        "klasszikus sorozat",
-        "televíziós legenda",
-        # Magyar médiacsoportok – tulajdonosváltás, leépítés, szerkesztőségi hírek
-        "Mediaworks",
-        # Médiaipari személyek – korábban iko_ceg UNIQUE-konfliktus
-        "Kovács Gergely",
-        "Nielsen közönségmérés",
-        # Life TV saját domainje – URL megjelenése önmagában elegendő kontextus
-        "lifetv.hu",
+    "TV2 kábelcsatornák": [
+        "SuperTV2", "FEM3", "Mozi+", "TV2 Comedy", "Prime", "Zenebutik", "Moziverzium",
+        "Spíler1", "Spíler2", "Izaura TV", "TV2 Séf", "TV2 Kids", "JockyTV",
     ],
-    "tier3_generikus": [
-        # Személynév, rendkívül magas FP (~95%) – required context kötelező
-        "Kiss Péter",
-        # Köznyelvi fordulatok, show-cím csak Life TV kontextusban releváns
-        "Beköltözve",
-        "Van életünk",
-        "Frizbi",
-        # Ozone TV show, de "Egyenlítő" = közföldr. terminus (~80% FP)
-        "Egyenlítő",
-        # TV-sorozat, de "Magnum" = fagylalt/fegyver is (~90% FP)
-        "Magnum",
-        # Általános médiaipari kifejezések – korábban iko_ceg UNIQUE-konfliktus
-        "nézettség",
-        "televíziós piac",
-        "magyar televíziózás",
-        "médiapiac",
-        "televíziós reklámpiac",
-        "csatornaindítás",
-        "csatorna-megújulás",
-        "műsorstruktúra",
-        "nézettségi adatok",
-        "televíziós közönségarány",
-        # Generikus műfaj/köznév szavak – required context szűri a Life TV-n kívüli találatokat
-        "akció",
-        "bulvár",
-        "bűnügy",
-        "celebek",
-        "detektív",
-        "életmód",
-        "főzés",
-        "gasztronómia",
-        "Hawaii",
-        "humor",
-        "interjú",
-        "Kábeltévé",
-        "kikapcsolódás",
-        "krimi",
-        "közösség",
-        "magánélet",
-        "média",
-        "műsor",
-        "nosztalgia",
-        "nyomozás",
-        "otthon",
-        "Produkció",
-        "recept",
-        "retro",
-        "Saját gyártás",
-        "sorozat",
-        "szórakoztatás",
-        "sztárok",
-        "televízió",
-        "televíziós tartalom",
-        "vacsora",
-        "vendégek",
-        "család",
-        "beszélgetés",
+    "Konkurencia": [
+        "RTL", "RTL+", "Film+", "Cool", "Vidus Gabriella", "Kolosi Péter", "Dudás Gergely",
+        "Borsány-Gyenes András", "Network4", "ATV", "Kert Attila",
+    ],
+    "TV2 képernyősök és műsorok": [
+        "Ördög Nóra", "Till Attila", "Stohl András", "Liptai Claudia", "Lékai-Kiss Ramóna",
+        "Palik László", "Gelencsér Tímea", "Szedmák Zita", "Farkas Fanni", "Pachmann Péter",
+        "Fenyvesi Zoltán", "Ambrus István", "Czippán Anett", "Iszak Eszter", "Barta Sylvia",
+        "Brockhauser Barbara", "Reisz András", "Váczi Gergely", "Istenes László", "Holdampf Linda",
+        "Henry Kettner", "Szabó András Csuti", "Lissák Laura", "Herceg Erika", "Marics Péter",
+        "T. Danny", "Dallos Bogi", "Krausz Gábor", "Vomberg Frigyes", "Tischler Petra",
+        "Demcsák Zsuzsa", "Papp Szabi", "Molnár Viktor", "Katona Szandra", "Peller Anna",
+        "Nagyházi Lőrinc", "Megyesi Balázs", "Fertőszögi Péter", "Kasza Tibi", "Goják Jana",
+        "Mokka", "Mokkacino", "TV2 Híradó", "Aktív", "Kincsvadászok", "Kincsvadászok VIP", "Újratervezés",
+        "Megasztár", "Shodeinde Dorka", "Rubay Laci", "Helfy Roxy", "Glazzard Olivér",
+        "Sztárban Sztár", "Sztárban Sztár Gála", "Dér Heni", "Gubik Petra", "Nótár Mary",
+        "Veréb Tamás", "Srámek Péter", "Dr. Mátyás",
     ],
 }
 
-# NAPI T3: csak a show/sorozat T3 kulcsszavak mentesek a bulvár penalty alól.
-# A médiaipari általánosabb T3 szavak (nézettség, médiapiac stb.) nem szerepelnek
-# itt – azokra a bulvár büntetés normálisan alkalmazandó.
-NAPI_T3_KEYWORDS: frozenset[str] = frozenset({
-    "Kiss Péter", "Beköltözve", "Van életünk", "Frizbi", "Egyenlítő", "Magnum",
+# Kulcsszó → csoport (fejezet) gyors lookup
+KEYWORD_CSOPORT: dict[str, str] = {kw: cs for cs, kws in TV2_CSOPORTOK.items() for kw in kws}
+
+# Nem személynevek a készletben; minden más személy, akinél a teljes névalak kötelező
+_TV2_NEM_SZEMELY: frozenset[str] = frozenset({
+    *TV2_CSOPORTOK["TV2 Csoport – corporate hírek"], *TV2_CSOPORTOK["TV2 kábelcsatornák"],
+    "RTL", "RTL+", "Film+", "Cool", "Network4", "ATV",
+    "Mokka", "Mokkacino", "TV2 Híradó", "Aktív", "Kincsvadászok", "Kincsvadászok VIP", "Újratervezés",
+    "Megasztár", "Sztárban Sztár", "Sztárban Sztár Gála",
 })
+TV2_SZEMELYEK: list[str] = [kw for kw in KEYWORD_CSOPORT if kw not in _TV2_NEM_SZEMELY]
+
+# T2: rövid vagy köznévként is élő szavak, és gyakori személynevek – kontextus kell (TV_REQUIRED_CONTEXT).
+# Minden más T1: egyedi márka-, műsor- és személynév, önmagában azonosít.
+_TV2_T2: list[str] = [
+    "TV2", "reklámadó",
+    "Mozi+", "Prime", "Spíler1", "Spíler2",
+    "RTL", "RTL+", "Film+", "Cool", "ATV", "Kert Attila",
+    "Mokka", "Aktív", "Újratervezés", "Kincsvadászok",
+    "Farkas Fanni", "Ambrus István", "Molnár Viktor", "Papp Szabi", "Reisz András",
+    "Herceg Erika", "Dudás Gergely", "Dr. Mátyás",
+]
+
+TV2_KEYWORDS: dict[str, list[str]] = {
+    "tier1_specifikus": [kw for kw in KEYWORD_CSOPORT if kw not in _TV2_T2],
+    "tier2_kozepes": list(_TV2_T2),
+    "tier3_generikus": [],
+}
+
+# A napi profil kulcsszavai (a DB 'napi' profilja ebből seedelődik, a v009 migráció erre cseréli)
+NAPI_KEYWORDS: dict[str, list[str]] = TV2_KEYWORDS
+
+# Az Argus ezeknél csak a címben keres: a szövegtörzsben a puszta említés („az RTL-nek nyilatkozott”)
+# nem a csatornáról szól, és a napi találatszám (ATV ~230, RTL ~50) elárasztaná a riportot.
+ARGUS_HEADLINE_ONLY: frozenset[str] = frozenset({"RTL", "ATV"})
+
+# Ezeknél az Argus tövezés nélkül (match=exact) keres: a „+” nélkül maradó „film” tövezve napi
+# ~180 cikk, hétfőn (3 napos ablak) elérné az 500-as találati plafont, tövezés nélkül ~100.
+ARGUS_EXACT: frozenset[str] = frozenset({"Film+", "Mozi+", "RTL+"})
+
+# Az Argus keresése kis-nagybetű-független és a „+” jelet eldobja (Film+ = film, RTL+ = RTL),
+# ezért ezeknél a cikk szövegében a pontos írásmódnak is meg kell lennie (kis-nagybetű érzékeny).
+LITERAL_REQUIRED: dict[str, str] = {
+    "Film+":  r"Film\+",
+    "Mozi+":  r"Mozi\+",
+    "RTL+":   r"RTL\+",
+    "Prime":  r"\bPrime\b",
+    "Aktív":  r"\bAktív",
+    "Cool":   r"\bCool\b",
+    "ATV":    r"\bATV\b",
+    "Mokka":  r"\bMokk[aá]",
+    "Spíler1": r"\bSpíler\s?1",
+    "Spíler2": r"\bSpíler\s?2",
+    "T. Danny": r"\bT\.\s?Danny",
+    "Dr. Mátyás": r"\bDr\.\s?Mátyás",
+}
+
+# NAPI T3: nincs (a TV2 készletben minden szó T1 vagy T2).
+NAPI_T3_KEYWORDS: frozenset[str] = frozenset()
 
 # Egyesített T3 bulvár-mentességi lista (TV show + HTÉN film + NAPI)
 T3_NO_BULVAR_KEYWORDS: frozenset[str] = TV_T3_SHOW_KEYWORDS | HTEN_T3_FILM_KEYWORDS | NAPI_T3_KEYWORDS
@@ -399,18 +357,10 @@ T3_NO_BULVAR_KEYWORDS: frozenset[str] = TV_T3_SHOW_KEYWORDS | HTEN_T3_FILM_KEYWO
 # → hamisan illeszkedik a "Kiss Péter" kulcsszóra).
 # Kivétel: Vaszily Miklós – annyira egyedi, hogy önmagában is azonosítja a személyt.
 FULL_NAME_REQUIRED: frozenset[str] = frozenset({
-    # NAPI profil
-    "Kiss Péter",
-    "Hajdú Péter",
-    "Gáspár Győző",
+    # iko_ceg profil
     "Kovács Gergely",
-    # NAPI profil – TV2 műsorvezetők
-    "Orsovai Reni",
-    "Liptai Claudia",
-    "Sebestyén Balázs",
-    "Istenes Bence",
-    "Sarka Kata",
-    "Csobot Adél",
+    # NAPI profil – TV2: minden személynév (T. Danny és Dr. Mátyás írásmódját a LITERAL_REQUIRED kezeli)
+    *[kw for kw in TV2_SZEMELYEK if kw not in LITERAL_REQUIRED],
     # HTÉN profil
     "Ember Márk",
     "Marics Peti",

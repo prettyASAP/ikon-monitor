@@ -32,6 +32,7 @@ MIGRATIONS: dict[int, Path] = {
     6: Path(__file__).parent.parent / "migrations" / "v006_tv2_hosts.sql",
     7: Path(__file__).parent.parent / "migrations" / "v007_body_field.sql",
     8: Path(__file__).parent.parent / "migrations" / "v008_window_start.sql",
+    9: Path(__file__).parent.parent / "migrations" / "v009_tv2_profil.sql",
 }
 
 DDL = """

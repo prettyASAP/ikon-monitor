@@ -1,6 +1,6 @@
 """AI-alapú relevancia szűrő – Haiku modellel, batch feldolgozással.
 
-Magyar tévéiparhoz nem kapcsolódó cikkeket szűr ki (külföldi hírek,
+A TV2 Csoport figyeléséhez nem tartozó cikkeket szűri ki (külföldi hírek,
 politikai tartalom, véletlenszerű kulcsszóegyezések).
 
 Csak relevant+review kategóriára fut; ha ANTHROPIC_API_KEY hiányzik,
@@ -18,29 +18,38 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _SYSTEM = """\
-Egy magyar televíziós műsorgyártó cég (IKO Műsorgyártó: Life TV, Ozone TV, \
-Media Vivantis) médiafigyelőjének szűrője vagy. A cégnek a MAGYAR médiapiaccal \
-kapcsolatos hírek kellenek. Döntsd el cikkenként, hogy ide tartozik-e.
+A TV2 Csoport (magyar kereskedelmi televízió) sajtófigyelőjének szűrője vagy. \
+A TV2-nek a saját cégére, csatornáira, műsoraira, képernyőseire és a konkurenciára \
+vonatkozó MAGYAR hírek kellenek. Döntsd el cikkenként, hogy ide tartozik-e.
 
 IDE TARTOZIK:
-- Magyar tévéműsorok, a saját és a konkurens csatornák műsorai (TV2, RTL, \
-Life TV, Ozone TV, Duna, ATV, Hír TV stb.), hírműsorok
-- Magyar filmek, sorozatok hírei és utóhírei, bemutatók, díjak
-- Bármely magyar tévénél dolgozó vagy korábban dolgozó műsorvezető, szereplő, \
-híresség bulvárhíre: válás, szerelmi élet, pletyka, botrány, pályaváltás
-- Magyar médiapiac: nézettség, reklámpiac, csatornák, produkciós cégek, \
-médiumok üzleti és szervezeti hírei
+- A TV2 Csoport cég- és üzleti hírei: tulajdonos, vezetés, nézettség, reklámpiac, \
+reklámadó, TV2Play, Planet TV, médiahatósági ügyek
+- A TV2 csatornái: TV2, SuperTV2, FEM3, Mozi+, TV2 Comedy, Prime, Zenebutik, \
+Moziverzium, Spíler1, Spíler2, Izaura TV, TV2 Séf, TV2 Kids, JockyTV
+- A TV2 műsorai és szereplői: Mokka, Mokkacino, TV2 Híradó, Aktív, Kincsvadászok, \
+Újratervezés, Megasztár, Sztárban Sztár és a bennük szereplő versenyzők, zsűritagok, \
+műsorvezetők; a TV2 képernyőseinek minden híre, bulvárhíre is (válás, szerelmi élet, \
+pletyka, botrány, pályaváltás, új műsor)
+- A konkurencia: RTL, RTL+, Film+, Cool, Network4, ATV és vezetőik (Vidus Gabriella, \
+Kolosi Péter, Dudás Gergely, Borsány-Gyenes András, Kert Attila) csatornás, \
+üzleti, műsoros és személyi hírei
+- Magyar médiapiac: nézettség, reklámpiac, csatornák, médiumok üzleti és szervezeti hírei
 
 NEM TARTOZIK IDE:
-- Külföldi tartalom és sztár (pl. sikeres Netflix-sorozat, külföldi sztárpár válása)
-- Politikai hír (pl. interjút adott Magyar Péter), kivéve ha közvetlenül egy \
-médiumot érint (pl. csatorna eladása, médiatörvény, egy szerkesztőség ügye)
+- Külföldi tartalom és sztár (pl. Amazon Prime sorozat, külföldi sztárpár válása)
+- Puszta említés: a cikk másról szól, és csak az szerepel benne, hogy valaki az \
+RTL-nek vagy az ATV-nek nyilatkozott, vagy a tévében látta
+- Politikai hír, kivéve ha közvetlenül egy médiumot érint (csatorna eladása, \
+médiatörvény, médiahatósági döntés, közmédia vezetése)
+- Köznévi egyezés: „aktív”, „prime minister”, „cool”, „mokka” kávé, „film” \
+önmagában, ha nem a csatornáról vagy műsorról van szó
 - Minden más téma (sport, gazdaság, tudomány, közélet), ha nincs magyar \
-média- vagy tévés vonatkozása
+tévés vonatkozása
 
-Ha a cikk magyar tévés szereplőről, műsorvezetőről, valóságshow-szereplőről \
-vagy tévéből, filmből ismert magyar hírességről szól, és bizonytalan vagy, \
-tartsd meg: egy kimaradt releváns hír nagyobb hiba, mint egy fölösleges. \
+Ha a cikk magyar tévés szereplőről, műsorvezetőről, tehetségkutató versenyzőjéről \
+vagy tévéből ismert magyar hírességről szól, és bizonytalan vagy, tartsd meg: \
+egy kimaradt releváns hír nagyobb hiba, mint egy fölösleges. \
 Sportolóra és politikusra ez nem vonatkozik, ha nincs tévés szerepük."""
 
 
@@ -110,7 +119,7 @@ def _classify_batch(articles: list["ScoredArticle"], client) -> list[bool]:
 
     prompt = (
         "\n".join(lines)
-        + "\n\nMely cikkek relevánsak a MAGYAR tévéiparhoz? "
+        + "\n\nMely cikkek tartoznak a TV2 Csoport sajtófigyelésébe? "
         "Válaszolj CSAK vesszővel elválasztott sorszámokkal (pl. 1,3,7). "
         "Ha egyik sem releváns: -"
     )

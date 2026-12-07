@@ -190,12 +190,12 @@ def download_run_pdf(
     import zoneinfo
     from urllib.parse import quote
     budapest_date = datetime.now(zoneinfo.ZoneInfo("Europe/Budapest")).strftime("%Y-%m-%d")
-    filename = f"Vivantis-Sajtóelemzés-{budapest_date}.pdf"
+    filename = f"TV2-Sajtóelemzés-{budapest_date}.pdf"
     filename_encoded = quote(filename, safe="-_.~")
     return FastResponse(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f"attachment; filename=\"Vivantis-Sajtoelemzes-{budapest_date}.pdf\"; filename*=UTF-8''{filename_encoded}"},
+        headers={"Content-Disposition": f"attachment; filename=\"TV2-Sajtoelemzes-{budapest_date}.pdf\"; filename*=UTF-8''{filename_encoded}"},
     )
 
 

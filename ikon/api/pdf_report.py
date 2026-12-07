@@ -25,6 +25,8 @@ HONAP_R = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug."
            "okt.", "nov.", "dec."]
 NAP = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
 KIVONAT_MAX = 220
+# Ettől a naptól a napi profil megrendelője a TV2 Csoport; a korábbi (Vivantis) futások riportja fejezet nélkül marad
+TV2_PROFIL_KEZDETE = "2026-12-07"
 # Minimum betűméret és sorköz (az ügyfél kérése): legalább 12 pt, 1,5-ös sorköz mindenhol
 SZ = 12
 LD = SZ * 1.5
@@ -289,7 +291,7 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
     s_also = st("also", fontSize=SZ, leading=LD, textColor=MUTED)
 
     buf = io.BytesIO()
-    doc = BaseDocTemplate(buf, pagesize=A4, title=label, author="IKO")
+    doc = BaseDocTemplate(buf, pagesize=A4, title=label, author="TV2 Csoport sajtófigyelés")
     def top_stripe(c, _doc):
         c.saveState()
         c.setFillColor(BLUE)
@@ -322,6 +324,51 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
                   Spacer(1, 6), chart, Spacer(1, 10)]
     story.append(HRFlowable(width="100%", thickness=0.75, color=INK, spaceAfter=14))
 
+    # Fejezetcím a csoportnak, az első cikkével egyben tartva (ne maradjon árván a lap alján)
+    s_chap = st("chap", fontName=BOLD, fontSize=16, leading=24, textColor=INK, spaceBefore=6)
+    for fejezet, cikkek in _fejezetek(articles, run):
+        cim = [Paragraph(_esc(fejezet).upper(), s_chap),
+               HRFlowable(width="100%", thickness=0.5, color=BLUE, spaceAfter=10)] if fejezet else []
+        for i, block in enumerate(_cikk_blokkok(cikkek, s_title, s_meta, s_exc, s_also)):
+            story += [KeepTogether((cim if i == 0 else []) + block), Spacer(1, 12)]
+
+    if not articles:
+        story.append(Paragraph("Ebben az időszakban nem volt a riportba illő cikk.", s_exc))
+
+    doc.build(story, canvasmaker=NumberedCanvas)
+    return buf.getvalue()
+
+
+def _fejezetek(articles: list[dict], run: dict | None = None) -> list[tuple[str | None, list[dict]]]:
+    """A megrendelő listájának csoportjai fejezetként, a lista sorrendjében.
+
+    Csak a TV2-s napi futásoknál; más profil és a korábbi futások riportja egyben marad, mint eddig.
+    Egy cikk a legkonkrétabb (legalacsonyabb tier) keresőszavának csoportjába kerül; ha egyik
+    szava sincs csoportban, nincs fejezet.
+    """
+    from ikon.keywords import KEYWORD_CSOPORT, TV2_CSOPORTOK
+
+    if run is not None and (run.get("keyword_profile") != "napi" or (run.get("started_at") or "") < TV2_PROFIL_KEZDETE):
+        return [(None, articles)]
+
+    def csoport(a: dict) -> str | None:
+        return next((KEYWORD_CSOPORT[k] for k, _ in _keywords(a) if k in KEYWORD_CSOPORT), None)
+
+    besorolt = [(csoport(a), a) for a in articles]
+    if not any(cs for cs, _ in besorolt):
+        return [(None, articles)]
+    sorrend = [*TV2_CSOPORTOK, "Egyéb"]
+    fejezetek = {cs: [] for cs in sorrend}
+    for cs, a in besorolt:
+        fejezetek[cs or "Egyéb"].append(a)
+    return [(cs, lst) for cs, lst in fejezetek.items() if lst]
+
+
+def _cikk_blokkok(articles: list[dict], s_title, s_meta, s_exc, s_also) -> list[list]:
+    """Cikkenként egy flowable-lista (cím, forrás, kivonat, „Ugyanerről még”)."""
+    from reportlab.platypus import Paragraph, Spacer
+
+    story: list[list] = []
     for a in articles:
         block = [
             Paragraph(f'<link href="{_esc(a.get("url"))}">{_esc(a.get("title") or "Cím nélkül")}</link>', s_title),
@@ -348,10 +395,5 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
                 links.append(f'<link href="{_esc(o.get("url"))}" color="#1B4F91"><u>{_esc(name)}</u></link>')
             if links:
                 block += [Spacer(1, 4), Paragraph("Ugyanerről még: " + ", ".join(links), s_also)]
-        story += [KeepTogether(block), Spacer(1, 12)]
-
-    if not articles:
-        story.append(Paragraph("Ebben az időszakban nem volt a riportba illő cikk.", s_exc))
-
-    doc.build(story, canvasmaker=NumberedCanvas)
-    return buf.getvalue()
+        story.append(block)
+    return story
