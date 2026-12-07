@@ -394,7 +394,7 @@ export default function App({ onBack }) {
         <div className="ph-brand">
           {onBack
             ? <button className="rp-link" onClick={onBack} title="Visszavisz a napi riporthoz">← Vissza a riporthoz</button>
-            : <span className="ph-title">IKON Monitor</span>}
+            : <span className="ph-title">TV2 Csoport</span>}
           <span className="ph-sub">Beállítások és részletes nézet</span>
         </div>
 

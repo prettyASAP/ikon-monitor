@@ -175,7 +175,7 @@ export default function Articles({ runId }) {
         />
         <input
           className="filter-input wide"
-          placeholder="FTS keresés  (pl: TV2 OR IKO)"
+          placeholder="FTS keresés  (pl: TV2 OR Megasztár)"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />

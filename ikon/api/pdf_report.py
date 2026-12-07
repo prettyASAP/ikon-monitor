@@ -27,6 +27,16 @@ NAP = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasá
 KIVONAT_MAX = 220
 # Ettől a naptól a napi profil megrendelője a TV2 Csoport; a korábbi (Vivantis) futások riportja fejezet nélkül marad
 TV2_PROFIL_KEZDETE = "2026-12-07"
+
+
+def _tv2_futas(run: dict | None) -> bool:
+    """A futás a TV2 Csoport napi figyelése (profil napi, 2026-12-07-től). None (futás nélküli hívás) → igen."""
+    return run is None or (run.get("keyword_profile") == "napi" and (run.get("started_at") or "") >= TV2_PROFIL_KEZDETE)
+
+
+def _pdf_cim(run: dict | None) -> str:
+    """A PDF címe, fejlécszövege és lábléce: az ügyfél neve a TV2-s futásoknál, a régieknél a semleges régi szöveg."""
+    return "TV2 Csoport · Sajtófigyelés" if _tv2_futas(run) else "Sajtófigyelés"
 # Minimum betűméret és sorköz (az ügyfél kérése): legalább 12 pt, 1,5-ös sorköz mindenhol
 SZ = 12
 LD = SZ * 1.5
@@ -253,7 +263,7 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
     W = PAGE_W - 2 * MX
 
     start, end = _run_times(run)
-    label = "Sajtófigyelés"
+    label = _pdf_cim(run)
     footer = f"{label} · {end:%Y. %m. %d.}"
     BLUE, BLUE_T = colors.HexColor("#2a78d6"), colors.HexColor("#E8F1FC")
 
@@ -348,7 +358,7 @@ def _fejezetek(articles: list[dict], run: dict | None = None) -> list[tuple[str 
     """
     from ikon.keywords import KEYWORD_CSOPORT, TV2_CSOPORTOK
 
-    if run is not None and (run.get("keyword_profile") != "napi" or (run.get("started_at") or "") < TV2_PROFIL_KEZDETE):
+    if not _tv2_futas(run):
         return [(None, articles)]
 
     def csoport(a: dict) -> str | None:

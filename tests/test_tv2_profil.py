@@ -122,3 +122,25 @@ class TestEllenorLeletek:
         assert _fejezetek(cikkek, {"keyword_profile": "iko", "started_at": "2026-12-08T10:00:00"}) == [(None, cikkek)]
         assert _fejezetek(cikkek, {"keyword_profile": "napi", "started_at": "2026-11-30T10:00:00"}) == [(None, cikkek)]
         assert _fejezetek(cikkek, {"keyword_profile": "napi", "started_at": "2026-12-07T10:00:00"})[0][0] == "TV2 Csoport – corporate hírek"
+
+
+class TestUgyfelnev:
+    """Látható ügyfélnév: TV2 Csoport a felületen és a PDF-ben (2026-12-07)."""
+
+    def test_pdf_cim_tv2_csak_tv2_futasnal(self):
+        from ikon.api.pdf_report import _pdf_cim
+        assert _pdf_cim({"keyword_profile": "napi", "started_at": "2026-12-07T10:00:00"}) == "TV2 Csoport · Sajtófigyelés"
+        assert _pdf_cim({"keyword_profile": "iko", "started_at": "2026-12-08T10:00:00"}) == "Sajtófigyelés"
+        assert _pdf_cim({"keyword_profile": "napi", "started_at": "2026-11-30T10:00:00"}) == "Sajtófigyelés"
+
+    def test_felulet_es_fajlnev_tv2(self):
+        gyoker = Path(__file__).parent.parent
+        for rel, kell, tilos in [
+            ("frontend/index.html", "<title>TV2 Csoport · sajtófigyelés</title>", "IKON Monitor"),
+            ("frontend/src/Riport.jsx", "<b>TV2 Csoport</b> · sajtófigyelés", "IKON Monitor"),
+            ("frontend/src/App.jsx", 'className="ph-title">TV2 Csoport<', "IKON Monitor"),
+            ("frontend/src/Riport.jsx", "TV2-Sajtofigyeles-", "Sajtoelemzes"),
+            ("ikon/api/routers/runs.py", "TV2-Sajtofigyeles-", "Sajtoelemzes"),
+        ]:
+            szoveg = (gyoker / rel).read_text(encoding="utf-8")
+            assert kell in szoveg and tilos not in szoveg, rel

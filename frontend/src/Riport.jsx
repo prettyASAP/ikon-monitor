@@ -279,7 +279,7 @@ export default function Riport({ onOpenSettings }) {
       const url = URL.createObjectURL(await r.blob())
       const a = document.createElement('a')
       a.href = url
-      a.download = `TV2-Sajtoelemzes-${utc(run.started_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' })}.pdf`
+      a.download = `TV2-Sajtofigyeles-${utc(run.started_at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' })}.pdf`
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch {
@@ -349,7 +349,7 @@ export default function Riport({ onOpenSettings }) {
     <div className="rp">
       <div className="rp-wrap">
         <div className="rp-top">
-          <span><b>IKON Monitor</b> · sajtófigyelés</span>
+          <span><b>TV2 Csoport</b> · sajtófigyelés</span>
           <div className="rp-top-actions">
             <button className="rp-ghost" onClick={onOpenSettings} title="Kulcsszavak kezelése, kézi cikkfelvétel és a korábbi futások részletes nézete">Beállítások</button>
           </div>
