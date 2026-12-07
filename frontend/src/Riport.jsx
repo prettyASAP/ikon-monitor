@@ -397,7 +397,7 @@ export default function Riport({ onOpenSettings }) {
           </>)}
 
           <p className="rp-quiet">
-            {ai.length} hírt kiszűrtünk, mert nem a magyar médiapiacról szól{ki.length ? `, ${ki.length} hírt kézzel kivettek` : ''}.{' '}
+            {ai.length} hírt kiszűrtünk, mert nem a TV2 Csoportról, a csatornáiról, a konkurenciáról vagy a képernyőseiről szól{ki.length ? `, ${ki.length} hírt kézzel kivettek` : ''}.{' '}
             {(ai.length + ki.length) > 0 && <button className="rp-link" onClick={() => setAiOpen(o => !o)} title="Megmutatja a kiszűrt és kivett híreket, hogy egyet-egyet visszatehess">{aiOpen ? 'Elrejtem' : 'Megnézem'}</button>}
           </p>
           {aiOpen && (ai.length + ki.length) > 0 && (
