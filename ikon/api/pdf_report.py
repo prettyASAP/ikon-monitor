@@ -294,7 +294,6 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
 
     s_label = st("label", fontName=BOLD, fontSize=26, leading=39, textColor=INK, alignment=TA_CENTER)
     s_date = st("date", fontSize=14, leading=21, textColor=BODY, alignment=TA_CENTER)
-    s_run = st("run", fontSize=SZ, leading=LD, textColor=MUTED, alignment=TA_CENTER)
     s_title = st("title", fontName=BOLD, fontSize=14, leading=21, textColor=INK)
     s_meta = st("meta", fontSize=SZ, leading=LD, textColor=MUTED)
     s_exc = st("exc", fontSize=SZ, leading=LD, textColor=BODY)
@@ -317,14 +316,11 @@ def _build_pdf(run: dict, articles: list[dict]) -> bytes:
         heading = f"{end.year}. {HONAP[end.month - 1]} {end.day}., {NAP[end.weekday()]}"
     else:
         heading = f"{start.year}. {HONAP[start.month - 1]} {start.day}. és {HONAP[end.month - 1]} {end.day}. között"
-    window = (f"{HONAP_R[start.month - 1]} {start.day}. {start:%H:%M} és "
-              f"{HONAP_R[end.month - 1]} {end.day}. {end:%H:%M} között")
-
+    # Az időablak óra-perc sora nem kell az ügyfélnek (2026-12-07): csak a nap látszik.
     story: list = [
         Spacer(1, 4), Paragraph(label, s_label), Spacer(1, 8),
-        Paragraph(heading, s_date), Spacer(1, 3),
-        Paragraph(window, s_run),
-        Spacer(1, 12),
+        Paragraph(heading, s_date),
+        Spacer(1, 14),
     ]
     # A forrásdiagram minden megjelenést számol, a sztorikba vont cikkekét is
     all_articles = [x for a in articles for x in [a, *a.get("_also", [])]]
